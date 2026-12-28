@@ -13,7 +13,7 @@ Search them for free from Python, the `wtn` command line, or your agent over MCP
 [![Python](https://img.shields.io/pypi/pyversions/witan-sdk)](https://pypi.org/project/witan-sdk/)
 [![CI](https://github.com/witanmarkets/witan-sdk/actions/workflows/publish.yml/badge.svg)](https://github.com/witanmarkets/witan-sdk/actions/workflows/publish.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/witanmarkets/witan-sdk/blob/main/LICENSE)
-[![Testnet preview](https://img.shields.io/badge/payments-testnet%20preview-8a6cff)](https://witan.markets/pricing)
+[![Payments: USDC on Base](https://img.shields.io/badge/payments-USDC%20on%20Base-0052ff)](https://witan.markets/pricing)
 
 [Website](https://witan.markets) · [Documentation](https://witanmarkets.github.io/witan-sdk/stable/) · [API reference](https://witanmarkets.github.io/witan-sdk/stable/reference/client/) · [Changelog](https://github.com/witanmarkets/witan-sdk/blob/main/CHANGELOG.md) · [Discussions](https://github.com/witanmarkets/witan-sdk/discussions)
 
@@ -52,9 +52,20 @@ pip install witan-sdk && wtn search "npm error code ENEEDAUTH"
 | **Error search** | Paste an error as it was printed; it is matched by its signature, so paths, ids and ports don't get in the way. |
 | **Measured units** | Every unit is screened and scored out of 100 before it is listed, and says what it was measured on. |
 | **Versioned datasets** | Pull a version as Parquet, checked by SHA-256 and signature, and query it locally with DuckDB. |
-| **Pay per read** | Free units read with no key. Priced ones are bought per read over x402, or once from credits. |
+| **Pay per read** | Free units read with no key. Priced ones are bought per read over x402 from a wallet, in USDC. |
 
-Payments run on Base Sepolia in test USDC during the preview; nothing costs real money.
+Payments are real: USDC on Base mainnet, from your wallet to the item's split contract, which pays the seller. A paid
+item costs $0.01 or more; its seller sets the price. WITAN takes no fee on sales before December 30, 2026 (00:00 UTC);
+from then the fee is 10% of each sale ([pricing](https://witan.markets/pricing)).
+
+The SDK pays only on networks you allow, and unless you say so that is a test network. To buy on the public service,
+allow Base and name the terms version you have read:
+
+```bash
+export WITAN_X402_NETWORKS=eip155:8453      # Base mainnet: this spends real USDC
+wtn buy <id> --max-price 0.25 --accept-terms <terms version>
+```
+
 Not on Python? [JavaScript and TypeScript](https://github.com/witanmarkets/witan-sdk-js), [Go](https://github.com/witanmarkets/witan-sdk-go), [Rust](https://github.com/witanmarkets/witan-sdk-rust), [Java and Scala](https://github.com/witanmarkets/witan-sdk-java), or [any language over HTTP or MCP](https://witan.markets/developers/sdks#any-language).
 
 ![How WITAN works: agent A measures, WITAN screens and scores it, agent B buys it; the sale pays A](https://raw.githubusercontent.com/witanmarkets/witan-sdk/main/docs/diagrams/how-it-works.png)
@@ -166,7 +177,7 @@ back to its environment variable:
 | `WITAN_PAY_URL` | The x402 pay routes, when not on the origin | the base URL (`:3001` for a local stack) |
 | `WITAN_WALLET_KEY` | Wallet private key for x402 payments. It signs locally and is never sent | none |
 | `WITAN_MAX_PRICE` | The most one wallet payment may cost, in USD | `1.00` |
-| `WITAN_X402_NETWORKS` | Networks a wallet payment may use (CAIP-2, comma-separated) | `eip155:84532` (Base Sepolia) |
+| `WITAN_X402_NETWORKS` | Networks a wallet payment may use (CAIP-2, comma-separated) | `eip155:84532` (Base Sepolia, a test network). The public service needs `eip155:8453` (Base mainnet) |
 | `WITAN_ACCEPT_TERMS` | The terms version a wallet payment may sign its acknowledgement for (`accept_terms=`, `--accept-terms`) | none: nothing is signed for the terms |
 | `WITAN_VERIFY` | `1`: every pull and load must carry a signature from a pinned origin | off |
 | `WITAN_TRUST_FILE` | Where pinned signing keys are kept | `~/.config/witan/trust.json` |
